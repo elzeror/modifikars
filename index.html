@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cotizador MODIFIKARS</title>
+  <link rel="apple-touch-icon" href="logo.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #1c1c1c;
+      color: #ffffff;
+    }
+    input, textarea, button {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+    }
+    input, textarea {
+      background-color: #2c2c2c;
+      color: #ffffff;
+    }
+    button {
+      background-color: #e91e63;
+      color: #ffffff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #c2185b;
+    }
+    .servicio {
+      display: flex;
+      gap: 10px;
+    }
+    .servicio input {
+      flex: 1;
+    }
+    #serviciosContainer {
+      margin-bottom: 20px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    header img {
+      max-width: 120px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo_192x192.png" alt="Logo MODIFIKARS">
+    <h2>Cotizador MODIFIKARS</h2>
+  </header>
+
+  <input type="text" id="cliente" placeholder="Nombre del cliente">
+  <input type="text" id="vehiculo" placeholder="Vehículo (Marca, Modelo, Año)">
+  <input type="text" id="placa" placeholder="Placa">
+
+  <div id="serviciosContainer"></div>
+  <button onclick="agregarServicio()">Agregar servicio</button>
+
+  <textarea id="observaciones" placeholder="Observaciones"></textarea>
+  <button onclick="generarPDF()">Generar PDF</button>
+
+  <script>
+    let servicios = [];
+
+    function agregarServicio() {
+      const container = document.getElementById('serviciosContainer');
+      const div = document.createElement('div');
+      div.className = 'servicio';
+      div.innerHTML = `
+        <input type="text" placeholder="Descripción" class="descripcion">
+        <input type="number" placeholder="Precio (Q)" class="precio">
+      `;
+      container.appendChild(div);
+    }
+
+    function generarPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      const cliente = document.getElementById('cliente').value;
+      const vehiculo = document.getElementById('vehiculo').value;
+      const placa = document.getElementById('placa').value;
+      const observaciones = document.getElementById('observaciones').value;
+
+      const descripciones = document.querySelectorAll('.descripcion');
+      const precios = document.querySelectorAll('.precio');
+
+      let total = 0;
+      let y = 60;
+
+      doc.setFontSize(12);
+      doc.text("MODIFIKARS - Cotización", 15, 20);
+      doc.text(`Cliente: ${cliente}`, 15, 30);
+      doc.text(`Vehículo: ${vehiculo}`, 15, 40);
+      doc.text(`Placa: ${placa}`, 15, 50);
+
+      doc.text("Servicios:", 15, y);
+      y += 10;
+
+      for (let i = 0; i < descripciones.length; i++) {
+        const desc = descripciones[i].value;
+        const precio = parseFloat(precios[i].value) || 0;
+        total += precio;
+        doc.text(`- ${desc} - Q${precio.toFixed(2)}`, 20, y);
+        y += 10;
+      }
+
+      doc.text(`Total: Q${total.toFixed(2)}`, 15, y);
+      y += 10;
+
+      doc.text("Observaciones:", 15, y);
+      y += 10;
+      const lines = doc.splitTextToSize(observaciones, 180);
+      doc.text(lines, 15, y);
+
+      doc.save(`Cotizacion_${cliente}.pdf`);
+    }
+
+    agregarServicio();
+  </script>
+</body>
+</html>
